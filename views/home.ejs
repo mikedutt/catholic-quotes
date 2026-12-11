@@ -1,0 +1,51 @@
+<%- include('partials/head') %>
+<% if (qotd) { %>
+<section class="hero">
+  <p class="eyebrow">Quote of the day</p>
+  <%- include('partials/quote-card', { q: qotd, large: true }) %>
+  <p class="hero-actions"><a class="button" href="/quotes/<%= qotd.id %>">Related quotes</a> <a class="button button-ghost" href="/quotes/random">Another, at random</a></p>
+</section>
+<% } else { %>
+<section class="empty-state">
+  <h1>No quotes yet</h1>
+  <p>Add your first quote in the <a href="/admin">admin</a>.</p>
+</section>
+<% } %>
+
+<% if (keywords.length) { %>
+<section class="section">
+  <h2>Explore by keyword</h2>
+  <%- include('partials/chips', { items: keywords, kind: 'keywords', showCount: true }) %>
+</section>
+<% } %>
+
+<div class="browse-grid">
+  <% if (themes.length) { %>
+  <section class="panel">
+    <h2><a href="/themes">Themes</a></h2>
+    <ul class="link-list"><% for (const t of themes) { %><li><a href="/themes/<%= t.slug %>"><%= t.name %></a> <span class="muted"><%= t.count %></span></li><% } %></ul>
+  </section>
+  <% } %>
+  <% if (saints.length) { %>
+  <section class="panel">
+    <h2><a href="/saints">Saints</a></h2>
+    <ul class="link-list"><% for (const s of saints) { %><li><a href="/saints/<%= s.slug %>"><%= s.name %></a> <span class="muted"><%= s.count %></span></li><% } %></ul>
+  </section>
+  <% } %>
+  <% if (orders.length) { %>
+  <section class="panel">
+    <h2><a href="/orders">Religious orders</a></h2>
+    <ul class="link-list"><% for (const o of orders) { %><li><a href="/orders/<%= o.slug %>"><%= o.name %></a> <span class="muted"><%= o.count %></span></li><% } %></ul>
+  </section>
+  <% } %>
+</div>
+
+<% if (recent.length) { %>
+<section class="section">
+  <h2>Recently added <a class="see-all" href="/quotes">See all →</a></h2>
+  <div class="quote-list">
+    <% for (const q of recent) { %><%- include('partials/quote-card', { q }) %><% } %>
+  </div>
+</section>
+<% } %>
+<%- include('partials/foot') %>

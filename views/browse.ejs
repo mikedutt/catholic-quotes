@@ -1,0 +1,22 @@
+<%- include('partials/head') %>
+<h1 class="page-title"><%= title %></h1>
+<% if (!items.length) { %>
+  <p class="muted">Nothing here yet.</p>
+<% } else if (section === 'keywords' || section === 'tags') { %>
+  <%- include('partials/chips', { items, kind: section, showCount: true }) %>
+<% } else { %>
+  <div class="tile-grid">
+    <% for (const it of items) { %>
+      <a class="tile" href="/<%= section %>/<%= it.slug %>">
+        <span class="tile-title"><%= it.name %></span>
+        <% if (section === 'saints') { %>
+          <span class="tile-meta"><%= [it.years, it.order_name].filter(Boolean).join(' · ') %></span>
+        <% } else if (it.description) { %>
+          <span class="tile-meta"><%= it.description.length > 110 ? it.description.slice(0, 110) + '…' : it.description %></span>
+        <% } %>
+        <span class="tile-count"><%= it.count %> quote<%= it.count === 1 ? '' : 's' %></span>
+      </a>
+    <% } %>
+  </div>
+<% } %>
+<%- include('partials/foot') %>

@@ -1,0 +1,123 @@
+<%- include('../partials/head') %>
+<%
+  // Values come from the failed submission (body) if present, else the stored quote.
+  const b = body || {};
+  const v = (field, fallback) => (body ? (b[field] ?? '') : fallback);
+  const text = v('text', quote ? quote.text : '');
+  const saintId = String(v('saint_id', quote && quote.saint_id ? quote.saint_id : ''));
+  const source = v('source', quote ? quote.source : '');
+  const notes = v('notes', quote ? quote.notes : '');
+  const published = body ? !!b.published : (quote ? !!quote.published : true);
+  const themeIds = (body ? [].concat(b.theme_ids || []) : (quote ? quote.themes.map((t) => t.id) : [])).map(String);
+  const keywords = v('keywords', quote ? quote.keywords.map((k) => k.name).join(', ') : '');
+  const tags = v('tags', quote ? quote.tags.map((t) => t.name).join(', ') : '');
+%>
+<div class="admin-top">
+  <h1 class="page-title"><%= title %></h1>
+  <a href="/admin" class="muted">← All quotes</a>
+</div>
+<% if (error) { %><div class="flash flash-error"><%= error %></div><% } %>
+
+<form method="post" action="<%= quote ? `/admin/quotes/${quote.id}` : '/admin/quotes' %>" class="admin-form">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+
+  <label class="field">Quote text
+    <textarea name="text" rows="6" required><%= text %></textarea>
+  </label>
+
+  <div class="field-row">
+    <label class="field">Saint (origin)
+      <select name="saint_id">
+        <option value="">— Unattributed —</option>
+        <% for (const s of saints) { %><option value="<%= s.id %>" <%= saintId === String(s.id) ? 'selected' : '' %>><%= s.name %></option><% } %>
+      </select>
+      <span class="hint">Missing? <a href="/admin/saints" target="_blank">Add a saint</a>, then reload. The religious order comes from the saint.</span>
+    </label>
+    <label class="field">Source / citation
+      <input name="source" value="<%= source %>" placeholder="e.g. Confessions, Book I, ch. 1">
+    </label>
+  </div>
+
+  <fieldset class="field">
+    <legend>Themes</legend>
+    <div class="checkbox-grid">
+      <% for (const t of themes) { %>
+        <label class="check"><input type="checkbox" name="theme_ids" value="<%= t.id %>" <%= themeIds.includes(String(t.id)) ? 'checked' : '' %>> <%= t.name %></label>
+      <% } %>
+    </div>
+    <input name="themes_new" value="<%= b.themes_new || '' %>" placeholder="New themes, comma-separated (created on save)">
+  </fieldset>
+
+  <label class="field">Keywords <span class="hint">shown as clickable chiclets; comma-separated, new ones are created automatically</span>
+    <input name="keywords" value="<%= keywords %>" data-tag-input data-suggest="kw-list" placeholder="e.g. heart, rest, longing">
+  </label>
+  <datalist id="kw-list"><% for (const k of allKeywords) { %><option value="<%= k %>"><% } %></datalist>
+
+  <label class="field">Tags <span class="hint">extra labels (season, audience, use…); comma-separated</span>
+    <input name="tags" value="<%= tags %>" data-tag-input data-suggest="tag-list" placeholder="e.g. Lent, for students">
+  </label>
+  <datalist id="tag-list"><% for (const t of allTags) { %><option value="<%= t %>"><% } %></datalist>
+
+  <label class="field">Private notes <span class="hint">not shown publicly (e.g. verification of the source)</span>
+    <textarea name="notes" rows="2"><%= notes %></textarea>
+  </label>
+
+  <label class="check"><input type="checkbox" name="published" value="1" <%= published ? 'checked' : '' %>> Published (visible on the site)</label>
+
+  <div class="form-actions">
+    <button class="button" name="next" value="edit">Save</button>
+    <button class="button button-ghost" name="next" value="new">Save &amp; add another</button>
+  </div>
+</form>
+
+<% if (quote) { %>
+<form method="post" action="/admin/quotes/<%= quote.id %>/delete" class="danger-zone" onsubmit="return confirm('Delete this quote permanently?')">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <button class="button button-danger">Delete quote</button>
+</form>
+<% } %>
+
+<script>
+// Turns a comma-separated input into chip entry. Without JS the plain input still works.
+document.querySelectorAll('[data-tag-input]').forEach((hidden) => {
+  const box = document.createElement('div');
+  box.className = 'tag-input';
+  const entry = document.createElement('input');
+  entry.setAttribute('list', hidden.dataset.suggest);
+  entry.placeholder = hidden.placeholder;
+  hidden.type = 'hidden';
+  hidden.after(box);
+  let values = hidden.value.split(',').map((s) => s.trim()).filter(Boolean);
+  const sync = () => {
+    hidden.value = values.join(', ');
+    box.querySelectorAll('.chip').forEach((c) => c.remove());
+    values.forEach((val, i) => {
+      const chip = document.createElement('span');
+      chip.className = 'chip chip-keywords';
+      chip.textContent = val + ' ';
+      const x = document.createElement('button');
+      x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Remove ' + val);
+      x.onclick = () => { values.splice(i, 1); sync(); };
+      chip.append(x);
+      box.insertBefore(chip, entry);
+    });
+  };
+  const add = () => {
+    entry.value.split(',').map((s) => s.trim()).filter(Boolean).forEach((val) => {
+      if (!values.some((x) => x.toLowerCase() === val.toLowerCase())) values.push(val);
+    });
+    entry.value = ''; sync();
+  };
+  entry.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(); }
+    else if (e.key === 'Backspace' && !entry.value && values.length) { values.pop(); sync(); }
+  });
+  entry.addEventListener('change', add);
+  entry.addEventListener('blur', add);
+  box.addEventListener('click', (e) => { if (e.target === box) entry.focus(); });
+  box.append(entry);
+  hidden.form.addEventListener('submit', add);
+  sync();
+});
+</script>
+<%- include('../partials/foot') %>

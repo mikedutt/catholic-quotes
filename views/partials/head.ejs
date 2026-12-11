@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · Words of the Saints</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="<%= locals.admin ? 'is-admin' : '' %>">
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">✠</span> Words of the Saints</a>
+    <nav class="main-nav">
+      <% if (locals.admin) { %>
+        <a href="/admin" class="<%= path === '/admin' || path === '/admin/' || path.startsWith('/admin/quotes') ? 'active' : '' %>">Quotes</a>
+        <a href="/admin/saints" class="<%= path.startsWith('/admin/saints') ? 'active' : '' %>">Saints</a>
+        <a href="/admin/orders" class="<%= path.startsWith('/admin/orders') ? 'active' : '' %>">Orders</a>
+        <a href="/admin/themes" class="<%= path.startsWith('/admin/themes') ? 'active' : '' %>">Themes</a>
+        <a href="/admin/keywords" class="<%= path.startsWith('/admin/keywords') ? 'active' : '' %>">Keywords</a>
+        <a href="/admin/tags" class="<%= path.startsWith('/admin/tags') ? 'active' : '' %>">Tags</a>
+        <a href="/" target="_blank" rel="noopener">View site ↗</a>
+      <% } else { %>
+        <a href="/quotes" class="<%= path.startsWith('/quotes') ? 'active' : '' %>">Quotes</a>
+        <a href="/saints" class="<%= path.startsWith('/saints') ? 'active' : '' %>">Saints</a>
+        <a href="/themes" class="<%= path.startsWith('/themes') ? 'active' : '' %>">Themes</a>
+        <a href="/orders" class="<%= path.startsWith('/orders') ? 'active' : '' %>">Orders</a>
+        <a href="/keywords" class="<%= path.startsWith('/keywords') ? 'active' : '' %>">Keywords</a>
+      <% } %>
+    </nav>
+    <% if (!locals.admin) { %>
+    <form class="header-search" action="/quotes" method="get" role="search">
+      <input type="search" name="q" placeholder="Search quotes…" aria-label="Search quotes" value="<%= typeof query.q === 'string' ? query.q : '' %>">
+    </form>
+    <% } %>
+  </div>
+</header>
+<main class="wrap">
+<% if (locals.flash) { %><div class="flash flash-<%= flash.type %>"><%= flash.text %></div><% } %>

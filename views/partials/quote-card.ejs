@@ -1,0 +1,17 @@
+<article class="quote-card<%= locals.large ? ' quote-card-large' : '' %>">
+  <blockquote>
+    <p><% if (locals.link !== false) { %><a href="/quotes/<%= q.id %>" class="quote-link"><%= q.text %></a><% } else { %><%= q.text %><% } %></p>
+  </blockquote>
+  <footer class="attribution">
+    <% if (q.saint_slug) { %>— <a href="/saints/<%= q.saint_slug %>" class="saint-link"><%= q.saint_name %></a><% } else { %>— Unattributed<% } %>
+    <% if (q.source) { %><cite><%= q.source %></cite><% } %>
+    <% if (q.order_slug) { %><a href="/orders/<%= q.order_slug %>" class="order-badge"><%= q.order_name %></a><% } %>
+  </footer>
+  <% if (q.themes.length || q.keywords.length || q.tags.length) { %>
+  <div class="card-terms">
+    <%- include('chips', { items: q.themes, kind: 'themes', showCount: false }) %>
+    <%- include('chips', { items: q.keywords, kind: 'keywords', showCount: false }) %>
+    <%- include('chips', { items: q.tags, kind: 'tags', showCount: false }) %>
+  </div>
+  <% } %>
+</article>

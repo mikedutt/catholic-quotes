@@ -1,0 +1,65 @@
+<%- include('../partials/head') %>
+<%
+  const current = editing || body || {};
+  const val = (name) => (current[name] ?? '');
+%>
+<div class="admin-top">
+  <h1 class="page-title"><%= entity.label %></h1>
+</div>
+<% if (error) { %><div class="flash flash-error"><%= error %></div><% } %>
+
+<div class="entity-layout">
+  <section class="panel">
+    <h2><%= editing ? `Edit ${entity.singular.toLowerCase()}` : `Add ${entity.singular.toLowerCase()}` %></h2>
+    <form method="post" action="<%= editing ? `/admin/${kind}/${editing.id}` : `/admin/${kind}` %>" class="admin-form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <% for (const f of entity.fields) { %>
+        <label class="field"><%= f.label %>
+          <% if (f.type === 'textarea') { %>
+            <textarea name="<%= f.name %>" rows="3"><%= val(f.name) %></textarea>
+          <% } else if (f.type === 'order') { %>
+            <select name="order_id">
+              <option value="">— None —</option>
+              <% for (const o of orders) { %><option value="<%= o.id %>" <%= String(val('order_id')) === String(o.id) ? 'selected' : '' %>><%= o.name %></option><% } %>
+            </select>
+          <% } else { %>
+            <input name="<%= f.name %>" value="<%= val(f.name) %>" placeholder="<%= f.placeholder || '' %>" <%= f.required ? 'required' : '' %>>
+          <% } %>
+        </label>
+      <% } %>
+      <div class="form-actions">
+        <button class="button"><%= editing ? 'Save changes' : 'Add' %></button>
+        <% if (editing) { %><a href="/admin/<%= kind %>" class="muted">Cancel</a><% } %>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <% if (!items.length) { %>
+      <p class="muted">None yet.</p>
+    <% } else { %>
+    <div class="table-wrap">
+    <table class="admin-table">
+      <thead><tr><th>Name</th><% if (kind === 'saints') { %><th>Order</th><% } %><th><%= entity.countLabel %></th><th></th></tr></thead>
+      <tbody>
+        <% for (const it of items) { %>
+          <tr class="<%= editing && editing.id === it.id ? 'is-editing' : '' %>">
+            <td><%= it.name %><% if (it.description) { %><div class="muted small"><%= it.description.slice(0, 90) %></div><% } %></td>
+            <% if (kind === 'saints') { %><td class="small"><%= (orders.find((o) => o.id === it.order_id) || {}).name || '—' %></td><% } %>
+            <td><%= it.count %></td>
+            <td class="col-actions">
+              <a href="/admin/<%= kind %>/<%= it.id %>/edit">Edit</a>
+              <form method="post" action="/admin/<%= kind %>/<%= it.id %>/delete" class="inline" onsubmit="return confirm('Delete “<%= it.name.replace(/["'\\]/g, '') %>”?')">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <button class="link-button danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+    </div>
+    <% } %>
+  </section>
+</div>
+<%- include('../partials/foot') %>

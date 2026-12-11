@@ -1,0 +1,20 @@
+<%- include('partials/head') %>
+<section class="hero">
+  <%- include('partials/quote-card', { q: quote, large: true, link: false }) %>
+  <p class="hero-actions">
+    <button class="button button-ghost" type="button" data-copy="<%= `“${quote.text}” — ${quote.saint_name || 'Unattributed'}${quote.source ? ', ' + quote.source : ''}` %>">Copy quote</button>
+    <a class="button button-ghost" href="/quotes/random">Another, at random</a>
+  </p>
+</section>
+<% if (related.length) { %>
+<section class="section">
+  <h2>Related quotes</h2>
+  <div class="quote-list"><% for (const q of related) { %><%- include('partials/quote-card', { q }) %><% } %></div>
+</section>
+<% } %>
+<script>
+  document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy quote'), 1500); } catch {}
+  }));
+</script>
+<%- include('partials/foot') %>

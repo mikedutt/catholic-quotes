@@ -1,0 +1,11 @@
+<%- include('../partials/head') %>
+<section class="login-box">
+  <h1>Admin sign in</h1>
+  <% if (error) { %><div class="flash flash-error"><%= error %></div><% } %>
+  <form method="post" action="/admin/login">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Password <input type="password" name="password" autocomplete="current-password" required autofocus></label>
+    <button class="button">Sign in</button>
+  </form>
+</section>
+<%- include('../partials/foot') %>

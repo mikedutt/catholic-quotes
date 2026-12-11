@@ -1,0 +1,12 @@
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <% if (locals.admin) { %>
+      <form method="post" action="/admin/logout" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="link-button">Sign out</button></form>
+    <% } else { %>
+      <p>“Ad maiorem Dei gloriam.” · <a href="/quotes/random">A random quote</a></p>
+    <% } %>
+  </div>
+</footer>
+</body>
+</html>

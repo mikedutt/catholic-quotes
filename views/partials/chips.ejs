@@ -1,0 +1,8 @@
+<%# Clickable keyword chiclets. locals: items [{name, slug, count?}], kind ('keywords'|'themes'|'tags'), showCount %>
+<% if (items && items.length) { %>
+<ul class="chips chips-<%= kind %>">
+  <% for (const it of items) { %>
+    <li><a class="chip chip-<%= kind %>" href="/<%= kind %>/<%= it.slug %>"><% if (kind === 'tags') { %>#<% } %><%= it.name %><% if (locals.showCount && it.count) { %> <span class="chip-count"><%= it.count %></span><% } %></a></li>
+  <% } %>
+</ul>
+<% } %>

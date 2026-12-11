@@ -1,0 +1,94 @@
+<%- include('partials/head') %>
+<% if (heading) { %>
+<header class="page-heading">
+  <p class="eyebrow"><%= heading.kind %></p>
+  <h1 class="page-title"><%= heading.title %></h1>
+  <% if (heading.meta && heading.meta.length) { %><p class="muted"><%= heading.meta.join(' · ') %></p><% } %>
+  <% if (heading.link) { %><p><a class="order-badge" href="<%= heading.link.href %>"><%= heading.link.text %></a></p><% } %>
+  <% if (heading.body) { %><p class="lede"><%= heading.body %></p><% } %>
+  <% if (heading.saints && heading.saints.length) { %>
+    <p class="muted">Saints: <% heading.saints.forEach((s, i) => { %><a href="/saints/<%= s.slug %>"><%= s.name %></a><%= i < heading.saints.length - 1 ? ', ' : '' %><% }) %></p>
+  <% } %>
+</header>
+<% } else { %>
+<h1 class="page-title">All quotes</h1>
+<% } %>
+
+<form class="filters" method="get" action="<%= basePath %>">
+  <input type="search" name="q" placeholder="Search within these quotes" value="<%= filters.q %>">
+  <% if (fixed !== 'saint') { %>
+  <select name="saint" aria-label="Saint">
+    <option value="">All saints</option>
+    <% for (const s of options.saints) { %><option value="<%= s.slug %>" <%= filters.saint === s.slug ? 'selected' : '' %>><%= s.name %></option><% } %>
+  </select>
+  <% } %>
+  <% if (fixed !== 'theme') { %>
+  <select name="theme" aria-label="Theme">
+    <option value="">All themes</option>
+    <% for (const t of options.themes) { %><option value="<%= t.slug %>" <%= filters.theme === t.slug ? 'selected' : '' %>><%= t.name %></option><% } %>
+  </select>
+  <% } %>
+  <% if (fixed !== 'order' && fixed !== 'saint') { %>
+  <select name="order" aria-label="Religious order">
+    <option value="">All orders</option>
+    <% for (const o of options.orders) { %><option value="<%= o.slug %>" <%= filters.order === o.slug ? 'selected' : '' %>><%= o.name %></option><% } %>
+  </select>
+  <% } %>
+  <select name="sort" aria-label="Sort by">
+    <% for (const [v, l] of [['newest', 'Newest first'], ['saint', 'By saint'], ['theme', 'By theme'], ['order', 'By order'], ['oldest', 'Oldest first']]) { %>
+      <option value="<%= v %>" <%= (filters.sort || 'newest') === v ? 'selected' : '' %>><%= l %></option>
+    <% } %>
+  </select>
+  <% if (fixed !== 'keyword' && filters.keyword) { %><input type="hidden" name="keyword" value="<%= filters.keyword %>"><% } %>
+  <% if (fixed !== 'tag' && filters.tag) { %><input type="hidden" name="tag" value="<%= filters.tag %>"><% } %>
+  <button class="button">Apply</button>
+</form>
+
+<%
+  const active = [];
+  for (const [k, label] of [['q', 'Search'], ['saint', 'Saint'], ['theme', 'Theme'], ['order', 'Order'], ['keyword', 'Keyword'], ['tag', 'Tag']]) {
+    if (k !== fixed && filters[k]) active.push({ k, label, v: filters[k] });
+  }
+%>
+<% if (active.length) { %>
+<p class="active-filters">
+  <% for (const a of active) { %><a class="chip chip-active" href="<%= urlWith({ [a.k]: null, page: null }, basePath) %>" title="Remove filter"><%= a.label %>: <%= a.v %> ✕</a> <% } %>
+  <a href="<%= basePath %>" class="muted">Clear all</a>
+</p>
+<% } %>
+
+<% if (chips && chips.length) { %>
+<section class="chip-panel">
+  <h2 class="chip-panel-title"><%= chipsTitle %></h2>
+  <%- include('partials/chips', { items: chips, kind: 'keywords', showCount: true }) %>
+</section>
+<% } %>
+
+<p class="result-count muted"><%= result.total %> quote<%= result.total === 1 ? '' : 's' %></p>
+
+<% if (!result.quotes.length) { %>
+  <p class="empty-state">No quotes match. <a href="<%= basePath %>">Clear filters</a></p>
+<% } else { %>
+  <div class="quote-list">
+    <% let lastGroup = null; %>
+    <% for (const q of result.quotes) { %>
+      <%
+        let group = null;
+        if (filters.sort === 'saint') group = q.saint_name || 'Unattributed';
+        else if (filters.sort === 'order') group = q.order_name || 'No religious order';
+        else if (filters.sort === 'theme') group = q.themes[0] ? q.themes[0].name : 'No theme';
+      %>
+      <% if (group && group !== lastGroup) { lastGroup = group; %><h3 class="group-heading"><%= group %></h3><% } %>
+      <%- include('partials/quote-card', { q }) %>
+    <% } %>
+  </div>
+<% } %>
+
+<% if (result.pages > 1) { %>
+<nav class="pagination">
+  <% if (result.page > 1) { %><a class="button button-ghost" href="<%= urlWith({ page: result.page - 1 }, basePath) %>">← Previous</a><% } %>
+  <span class="muted">Page <%= result.page %> of <%= result.pages %></span>
+  <% if (result.page < result.pages) { %><a class="button button-ghost" href="<%= urlWith({ page: result.page + 1 }, basePath) %>">Next →</a><% } %>
+</nav>
+<% } %>
+<%- include('partials/foot') %>

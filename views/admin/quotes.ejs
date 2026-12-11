@@ -1,0 +1,61 @@
+<%- include('../partials/head') %>
+<div class="admin-top">
+  <h1 class="page-title">Quotes</h1>
+  <a class="button" href="/admin/quotes/new">+ New quote</a>
+</div>
+<p class="stats muted">
+  <%= stats.quotes %> quotes (<%= stats.published %> published) · <%= stats.saints %> saints · <%= stats.orders %> orders ·
+  <%= stats.themes %> themes · <%= stats.keywords %> keywords · <%= stats.tags %> tags
+</p>
+
+<form class="filters" method="get" action="/admin">
+  <input type="search" name="q" placeholder="Search text, source, saint, keyword" value="<%= filters.q %>">
+  <select name="saint"><option value="">All saints</option>
+    <% for (const s of saints) { %><option value="<%= s.slug %>" <%= filters.saint === s.slug ? 'selected' : '' %>><%= s.name %></option><% } %>
+  </select>
+  <select name="theme"><option value="">All themes</option>
+    <% for (const t of themes) { %><option value="<%= t.slug %>" <%= filters.theme === t.slug ? 'selected' : '' %>><%= t.name %></option><% } %>
+  </select>
+  <select name="sort">
+    <% for (const [v, l] of [['newest', 'Newest'], ['oldest', 'Oldest'], ['saint', 'Saint'], ['order', 'Order'], ['theme', 'Theme']]) { %>
+      <option value="<%= v %>" <%= filters.sort === v ? 'selected' : '' %>><%= l %></option>
+    <% } %>
+  </select>
+  <button class="button">Filter</button>
+</form>
+
+<% if (!result.quotes.length) { %>
+  <p class="empty-state">No quotes yet. <a href="/admin/quotes/new">Add the first one.</a></p>
+<% } else { %>
+<div class="table-wrap">
+<table class="admin-table">
+  <thead><tr><th>Quote</th><th>Saint</th><th>Themes</th><th>Keywords</th><th></th></tr></thead>
+  <tbody>
+  <% for (const q of result.quotes) { %>
+    <tr class="<%= q.published ? '' : 'is-draft' %>">
+      <td class="col-text">
+        <a href="/admin/quotes/<%= q.id %>/edit"><%= q.text.length > 140 ? q.text.slice(0, 140) + '…' : q.text %></a>
+        <% if (!q.published) { %><span class="badge">Draft</span><% } %>
+        <% if (q.source) { %><div class="muted small"><%= q.source %></div><% } %>
+      </td>
+      <td><%= q.saint_name || '—' %><% if (q.order_name) { %><div class="muted small"><%= q.order_name %></div><% } %></td>
+      <td class="small"><%= q.themes.map((t) => t.name).join(', ') %></td>
+      <td class="small"><%= q.keywords.map((k) => k.name).join(', ') %></td>
+      <td class="col-actions">
+        <a href="/admin/quotes/<%= q.id %>/edit">Edit</a>
+        <% if (q.published) { %><a href="/quotes/<%= q.id %>" target="_blank" rel="noopener">View</a><% } %>
+      </td>
+    </tr>
+  <% } %>
+  </tbody>
+</table>
+</div>
+<% if (result.pages > 1) { %>
+<nav class="pagination">
+  <% if (result.page > 1) { %><a class="button button-ghost" href="<%= urlWith({ page: result.page - 1 }) %>">← Previous</a><% } %>
+  <span class="muted">Page <%= result.page %> of <%= result.pages %></span>
+  <% if (result.page < result.pages) { %><a class="button button-ghost" href="<%= urlWith({ page: result.page + 1 }) %>">Next →</a><% } %>
+</nav>
+<% } %>
+<% } %>
+<%- include('../partials/foot') %>
